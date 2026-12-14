@@ -178,5 +178,42 @@ async function getWeather(city) {
   return response.json();
 }
 
+// ===== Экран/карточки =====
+function weatherCard(data) {
+  const now = data.current;
+  const units = data.current_units;
+  const card = el("div", "weather");
+  card.append(
+    el("p", "temp", `${Math.round(now.temperature_2m)}${units.temperature_2m}`),
+    el("p", "sky", describe(now.weather_code)),
+    el("p", "meta", `Ветер: ${now.wind_speed_10m} ${units.wind_speed_10m}`),
+    el("p", "meta", `Влажность: ${now.relative_humidity_2m}${units.relative_humidity_2m}`),
+    el("p", "time", `Обновлено: ${now.time.replace("T", " ")}`),
+  );
+  return card;
+}
+
+async function showCity(slug) {
+  const city = CITIES.find((c) => c.slug === slug);
+  if (city === undefined) {
+    showNotFound();
+    return;
+  }
+  const myHash = location.hash;
+  show(city.name, message("Загружаем погоду...", "loading"));
+  try {
+    const data = await getWeather(city);
+    if (location.hash !== myHash) {
+      return;
+    }
+    show(city.name, weatherCard(data));
+  } catch (error) {
+    const text = `Не удалось загрузить погоду: ${error.message}`;
+    show(city.name, message(text, "error"), retryButton());
+  }
+}
+
+ROUTES.city = showCity;
+
 // ===== Запуск =====
 router();
