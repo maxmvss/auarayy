@@ -1,43 +1,43 @@
-console.log('script.js подключен');
+console.log("script.js подключен");
 
 // ===== Настройки =====
 // DEMO = true — запасной режим без интернета: ответы из папки demo
 const DEMO = false;
-const API = 'https://api.open-meteo.com/v1/forecast';
+const API = "https://api.open-meteo.com/v1/forecast";
 
 // ===== Данные: города Казахстана — готовы =====
 // slug — короткое имя для адреса: #/city/almaty
 const CITIES = [
-  { slug: 'almaty', name: 'Алматы', lat: 43.25, lon: 76.92 },
-  { slug: 'astana', name: 'Астана', lat: 51.17, lon: 71.43 },
-  { slug: 'shymkent', name: 'Шымкент', lat: 42.32, lon: 69.59 },
-  { slug: 'karaganda', name: 'Караганда', lat: 49.8, lon: 73.1 },
-  { slug: 'aktobe', name: 'Актобе', lat: 50.28, lon: 57.17 },
-  { slug: 'aktau', name: 'Актау', lat: 43.65, lon: 51.17 },
-  { slug: 'oskemen', name: 'Усть-Каменогорск', lat: 49.95, lon: 82.61 },
-  { slug: 'turkestan', name: 'Туркестан', lat: 43.3, lon: 68.25 },
+  { slug: "almaty", name: "Алматы", lat: 43.25, lon: 76.92 },
+  { slug: "astana", name: "Астана", lat: 51.17, lon: 71.43 },
+  { slug: "shymkent", name: "Шымкент", lat: 42.32, lon: 69.59 },
+  { slug: "karaganda", name: "Караганда", lat: 49.8, lon: 73.1 },
+  { slug: "aktobe", name: "Актобе", lat: 50.28, lon: 57.17 },
+  { slug: "aktau", name: "Актау", lat: 43.65, lon: 51.17 },
+  { slug: "oskemen", name: "Усть-Каменогорск", lat: 49.95, lon: 82.61 },
+  { slug: "turkestan", name: "Туркестан", lat: 43.3, lon: 68.25 },
 ];
 
 // ===== Коды погоды WMO → описание и значок — готово =====
 const WEATHER = {
-  0: ['Ясно', '☀️'],
-  1: ['Почти ясно', '🌤️'],
-  2: ['Переменная облачность', '⛅'],
-  3: ['Пасмурно', '☁️'],
-  45: ['Туман', '🌫️'],
-  48: ['Изморозь', '🌫️'],
-  51: ['Морось', '🌦️'],
-  53: ['Морось', '🌦️'],
-  55: ['Сильная морось', '🌦️'],
-  61: ['Небольшой дождь', '🌧️'],
-  63: ['Дождь', '🌧️'],
-  65: ['Сильный дождь', '🌧️'],
-  71: ['Небольшой снег', '🌨️'],
-  73: ['Снег', '🌨️'],
-  75: ['Сильный снег', '❄️'],
-  80: ['Ливень', '🌦️'],
-  85: ['Снегопад', '🌨️'],
-  95: ['Гроза', '⛈️'],
+  0: ["Ясно", "☀️"],
+  1: ["Почти ясно", "🌤️"],
+  2: ["Переменная облачность", "⛅"],
+  3: ["Пасмурно", "☁️"],
+  45: ["Туман", "🌫️"],
+  48: ["Изморозь", "🌫️"],
+  51: ["Морось", "🌦️"],
+  53: ["Морось", "🌦️"],
+  55: ["Сильная морось", "🌦️"],
+  61: ["Небольшой дождь", "🌧️"],
+  63: ["Дождь", "🌧️"],
+  65: ["Сильный дождь", "🌧️"],
+  71: ["Небольшой снег", "🌨️"],
+  73: ["Снег", "🌨️"],
+  75: ["Сильный снег", "❄️"],
+  80: ["Ливень", "🌦️"],
+  85: ["Снегопад", "🌨️"],
+  95: ["Гроза", "⛈️"],
 };
 
 function describe(code) {
@@ -49,8 +49,8 @@ function describe(code) {
 }
 
 // ===== Элементы =====
-const view = document.querySelector('#view');
-const nav = document.querySelector('#nav');
+const view = document.querySelector("#view");
+const nav = document.querySelector("#nav");
 
 // ===== Помощники вывода — готово =====
 // el('p', 'note', 'Текст') — новый элемент с классом и текстом
@@ -67,31 +67,43 @@ function el(tag, className, text) {
 
 // show('Заголовок', узел1, узел2…) — заменить экран целиком
 function show(title, ...nodes) {
-  view.innerHTML = '';
-  view.append(el('h2', 'view-title', title), ...nodes);
+  view.innerHTML = "";
+  view.append(el("h2", "view-title", title), ...nodes);
 }
 
 function message(text, kind) {
-  return el('p', `message ${kind || ''}`, text);
+  return el("p", `message ${kind || ""}`, text);
 }
 
 // Кнопка «Повторить» — заново открывает текущий экран
 function retryButton() {
-  const btn = el('button', 'btn', 'Повторить');
-  btn.addEventListener('click', () => router());
+  const btn = el("button", "btn", "Повторить");
+  btn.addEventListener("click", () => router());
   return btn;
 }
 
 // Подсветить пункт меню: data-page у ссылки совпадает с экраном
 function setActive(page) {
   let current = page;
-  if (page === 'city') {
-    current = 'cities'; // город — часть раздела «Города»
+  if (page === "city") {
+    current = "cities"; // город — часть раздела «Города»
   }
-  for (const a of nav.querySelectorAll('a')) {
-    a.classList.toggle('is-active', a.dataset.page === current);
+  for (const a of nav.querySelectorAll("a")) {
+    a.classList.toggle("is-active", a.dataset.page === current);
   }
 }
 
+// ===== Маршрут из адреса: #/city/almaty → { page, param } =====
+function parseHash() {
+  const hash = location.hash.slice(2);
+  const parts = hash.split("/");
+  return { page: parts[0] || "home", param: parts[1] || "" };
+}
+
+window.addEventListener("hashchange", () => {
+  const route = parseHash();
+  console.log(`адрес: ${location.hash}, экран: ${route.page}`);
+});
+
 // ===== Запуск =====
-console.log('Экраны появятся в шаге 2');
+console.log("Экраны появятся в шаге 2");
