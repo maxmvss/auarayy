@@ -152,5 +152,31 @@ function showCities() {
 
 ROUTES.cities = showCities;
 
+// ===== Запрос к Open-Meteo =====
+const FIELDS = ["temperature_2m", "relative_humidity_2m", "weather_code", "wind_speed_10m"];
+
+function buildUrl(city) {
+  const params = new URLSearchParams({
+    latitude: city.lat,
+    longitude: city.lon,
+    current: FIELDS.join(","),
+    timezone: "auto",
+  });
+  return `${API}?${params}`;
+}
+
+async function getWeather(city) {
+  let url = buildUrl(city);
+  if (DEMO) {
+    url = `demo/${city.slug}.json`;
+  }
+  console.log(`Запрос: ${url}`);
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Сервер ответил ${response.status}`);
+  }
+  return response.json();
+}
+
 // ===== Запуск =====
 router();
