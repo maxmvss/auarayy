@@ -1,0 +1,229 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Rubik:wght@600;700&display=swap");
+
+/* Ауа райы — стили страницы. Готовы целиком: на уроках меняем script.js.
+   Разделы идут в порядке зон: 1 шапка и меню, 2 экран, 3 подвал. */
+
+/* ===== 0. Переменные ===== */
+:root {
+  --color-bg: #eef4f8;
+  --color-surface: #ffffff;
+  --color-text: #17222d;
+  --color-muted: #5b6b7a;
+  --color-border: #d5e1ea;
+  --color-dark: #123049;
+  --color-accent: #1f7fc0;
+  --color-accent-soft: #e1f0fa;
+  --color-sun: #f2b33d;
+  --color-error: #b42318;
+  --color-error-soft: #fdecea;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(18, 48, 73, 0.06),
+    0 8px 20px rgba(18, 48, 73, 0.08);
+}
+
+/* ===== Основа ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", Arial, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+h1,
+h2 {
+  font-family: "Rubik", Arial, sans-serif;
+  line-height: 1.2;
+}
+
+/* ===== 1. Шапка и меню ===== */
+.header {
+  padding: 24px 24px 0;
+  color: #ffffff;
+  background-color: var(--color-dark);
+  background-image: linear-gradient(90deg, rgba(18, 48, 73, 0.95),
+      rgba(18, 48, 73, 0.55)),
+    url("images/hero.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  color: #cfe2f0;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 900px;
+  margin: 20px auto 0;
+}
+
+.nav a {
+  padding: 10px 16px;
+  border-radius: 12px 12px 0 0;
+  color: #dbe9f4;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: #ffffff;
+}
+
+.nav a.is-active {
+  color: var(--color-dark);
+  background-color: var(--color-bg);
+}
+
+/* ===== 2. Экран ===== */
+.view {
+  max-width: 900px;
+  min-height: 420px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.view-title {
+  margin: 0 0 16px;
+  font-size: 1.6rem;
+}
+
+.message {
+  margin: 0 0 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.message.loading {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.message.error {
+  color: var(--color-error);
+  background-color: var(--color-error-soft);
+}
+
+.btn {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  background-color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Карточка погоды */
+.weather {
+  max-width: 420px;
+  padding: 24px;
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.weather p {
+  margin: 0 0 6px;
+}
+
+.temp {
+  font-family: "Rubik", Arial, sans-serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sky {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.meta,
+.time {
+  color: var(--color-muted);
+}
+
+/* Список городов */
+.city-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.city-link {
+  display: block;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: var(--color-dark);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.city-link:hover {
+  background-color: var(--color-accent-soft);
+}
+
+/* Таблица сравнения */
+.compare {
+  width: 100%;
+  margin-bottom: 16px;
+  border-collapse: collapse;
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.compare td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.compare .num {
+  font-weight: 700;
+  text-align: right;
+}
+
+/* ===== 3. Подвал ===== */
+.footer {
+  padding: 20px 24px;
+  color: #cfe2f0;
+  background-color: var(--color-dark);
+}
+
+.copy {
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: 0.9rem;
+}
+
+.copy a {
+  color: #ffffff;
+}

@@ -1,0 +1,25 @@
+{
+  "latitude": 43.65,
+  "longitude": 51.17,
+  "generationtime_ms": 0.04,
+  "utc_offset_seconds": 18000,
+  "timezone": "Asia/Almaty",
+  "timezone_abbreviation": "GMT+5",
+  "elevation": 800,
+  "current_units": {
+    "time": "iso8601",
+    "interval": "seconds",
+    "temperature_2m": "°C",
+    "relative_humidity_2m": "%",
+    "weather_code": "wmo code",
+    "wind_speed_10m": "km/h"
+  },
+  "current": {
+    "time": "2026-12-14T10:00",
+    "interval": 900,
+    "temperature_2m": 5.4,
+    "relative_humidity_2m": 70,
+    "weather_code": 1,
+    "wind_speed_10m": 18.4
+  }
+}
