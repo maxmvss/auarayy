@@ -105,5 +105,38 @@ window.addEventListener("hashchange", () => {
   console.log(`адрес: ${location.hash}, экран: ${route.page}`);
 });
 
+// ===== Экраны: пока простые =====
+function showHome() {
+  show("Главная", message("Скоро здесь будет погода"));
+}
+
+function showAbout() {
+  show("О проекте", message("Погода в городах Казахстана. Данные — Open-Meteo."));
+}
+
+function showNotFound() {
+  show("Страница не найдена", message("Такого адреса нет."));
+}
+
+// ===== Роутер: адрес → экран =====
+const ROUTES = {
+  home: showHome,
+  about: showAbout,
+};
+
+function router() {
+  const route = parseHash();
+  const screen = ROUTES[route.page];
+  if (screen === undefined) {
+    showNotFound();
+  } else {
+    screen(route.param);
+  }
+  setActive(route.page);
+}
+
+window.addEventListener("hashchange", router);
+
 // ===== Запуск =====
-console.log("Экраны появятся в шаге 2");
+
+router();
