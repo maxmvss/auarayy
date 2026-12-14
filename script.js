@@ -115,7 +115,7 @@ function showAbout() {
 }
 
 function showNotFound() {
-  show("Страница не найдена", message("Такого адреса нет."));
+  show("Страница не найдена", message("Такого адреса нет.", "error"));
 }
 
 // ===== Роутер: адрес → экран =====
@@ -137,6 +137,20 @@ function router() {
 
 window.addEventListener("hashchange", router);
 
-// ===== Запуск =====
+// ===== Список городов: ссылки на #/city/slug =====
+function showCities() {
+  const list = el("ul", "city-list");
+  for (const city of CITIES) {
+    const link = el("a", "city-link", city.name);
+    link.href = `#/city/${city.slug}`;
+    const li = el("li");
+    li.append(link);
+    list.append(li);
+  }
+  show("Города", list);
+}
 
+ROUTES.cities = showCities;
+
+// ===== Запуск =====
 router();
