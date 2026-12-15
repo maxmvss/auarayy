@@ -1,40 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ауа райы — погода в городах Казахстана</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
-</head>
-<body>
-  <!-- 1. Шапка и меню: ссылки меняют только # в адресе -->
-  <header class="header">
-    <div class="brand-row">
-      <img class="logo" src="images/logo.svg" alt="" width="44" height="44">
-      <div>
-        <h1 class="brand">Ауа райы</h1>
-        <p class="tagline">Погода в городах Казахстана · SPA на чистом JS</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ауа райы — погода в городах Казахстана</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <!-- 1. Шапка и меню: ссылки меняют только # в адресе -->
+    <header class="header">
+      <div class="brand-row">
+        <img class="logo" src="images/logo.svg" alt="" width="44" height="44" />
+        <div>
+          <h1 class="brand">Ауа райы</h1>
+          <p class="tagline">Погода в городах Казахстана · SPA на чистом JS</p>
+        </div>
       </div>
-    </div>
-    <nav class="nav" id="nav" aria-label="Разделы">
-      <a href="#/" data-page="home">Сейчас</a>
-      <a href="#/cities" data-page="cities">Города</a>
-      <a href="#/compare" data-page="compare">Сравнить</a>
-      <a href="#/about" data-page="about">О проекте</a>
-    </nav>
-  </header>
+      <nav class="nav" id="nav" aria-label="Разделы">
+        <a href="#/" data-page="home">Сейчас</a>
+        <a href="#/cities" data-page="cities">Города</a>
+        <a href="#/compare" data-page="compare">Сравнить</a>
+        <a href="#/about" data-page="about">О проекте</a>
+        <a href="#/search" data-page="search">Поиск</a>
+      </nav>
+    </header>
 
-  <!-- 2. Экран: его содержимое рисует script.js -->
-  <main class="view" id="view" aria-live="polite">
-    <h2 class="view-title">Ауа райы</h2>
-    <p class="message">Экраны появятся в шаге 2.</p>
-  </main>
+    <!-- 2. Экран: его содержимое рисует script.js -->
+    <main class="view" id="view" aria-live="polite">
+      <h2 class="view-title">Ауа райы</h2>
+      <p class="message">Экраны появятся в шаге 2.</p>
+    </main>
 
-  <!-- 3. Подвал: Open-Meteo просит указывать источник -->
-  <footer class="footer">
-    <p class="copy">Данные о погоде:
-      <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)</p>
-  </footer>
-</body>
+    <!-- 3. Подвал: Open-Meteo просит указывать источник -->
+    <footer class="footer">
+      <p class="copy">
+        Данные о погоде: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)
+      </p>
+    </footer>
+  </body>
 </html>
