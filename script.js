@@ -283,5 +283,30 @@ ROUTES.compare = async () => {
   addColdest();
 };
 
+// ===== Поиск: форма → адрес #/search/запрос =====
+function searchForm(value) {
+  const form = el("form", "search");
+  const input = el("input", "search-input");
+  input.name = "q";
+  input.placeholder = "Город, например Париж";
+  input.autocomplete = "off";
+  input.value = value;
+  const btn = el("button", "btn", "Найти");
+  form.append(input, btn);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const query = input.value.trim();
+    console.log(`поиск: ${query}`);
+    location.hash = `#/search/${encodeURIComponent(query)}`;
+  });
+  return form;
+}
+
+function showSearch() {
+  show("Поиск места", searchForm(""), message("Введите название города и нажмите «Найти»."));
+}
+
+ROUTES.search = showSearch;
+
 // ===== Запуск =====
 router();
