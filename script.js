@@ -324,5 +324,31 @@ function showSearch(text) {
 
 ROUTES.search = showSearch;
 
+// ===== Поиск места по названию: Geocoding API =====
+const GEO_API = "https://geocoding-api.open-meteo.com/v1/search";
+
+async function searchPlaces(name) {
+  const params = new URLSearchParams({
+    name: name,
+    count: 5,
+    language: "ru",
+    format: "json",
+  });
+  let url = `${GEO_API}?${params}`;
+  if (DEMO) {
+    url = "demo/search.json";
+  }
+  console.log(`Запрос: ${url}`);
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Сервер ответил ${response.status}`);
+  }
+  const data = await response.json();
+  if (DEMO) {
+    return data[name.toLowerCase()] || {};
+  }
+  return data;
+}
+
 // ===== Запуск =====
 router();
