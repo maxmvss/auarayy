@@ -1,0 +1,104 @@
+{
+  "алматы": {
+    "results": [
+      {
+        "id": 1526384,
+        "name": "Алматы",
+        "latitude": 43.25,
+        "longitude": 76.91667,
+        "elevation": 786.0,
+        "feature_code": "PPLA",
+        "country_code": "KZ",
+        "timezone": "Asia/Almaty",
+        "population": 2000900,
+        "country_id": 1522867,
+        "country": "Казахстан",
+        "admin1": "Алматы"
+      }
+    ],
+    "generationtime_ms": 0.61
+  },
+  "астана": {
+    "results": [
+      {
+        "id": 1526273,
+        "name": "Астана",
+        "latitude": 51.1801,
+        "longitude": 71.44598,
+        "elevation": 347.0,
+        "feature_code": "PPLC",
+        "country_code": "KZ",
+        "timezone": "Asia/Almaty",
+        "population": 1078362,
+        "country_id": 1522867,
+        "country": "Казахстан",
+        "admin1": "Астана"
+      }
+    ],
+    "generationtime_ms": 0.61
+  },
+  "караганда": {
+    "results": [
+      {
+        "id": 609655,
+        "name": "Караганда",
+        "latitude": 49.83333,
+        "longitude": 73.1658,
+        "elevation": 553.0,
+        "feature_code": "PPLA",
+        "country_code": "KZ",
+        "timezone": "Asia/Almaty",
+        "population": 497777,
+        "country_id": 1522867,
+        "country": "Казахстан",
+        "admin1": "Карагандинская область"
+      }
+    ],
+    "generationtime_ms": 0.61
+  },
+  "париж": {
+    "results": [
+      {
+        "id": 2988507,
+        "name": "Париж",
+        "latitude": 48.85341,
+        "longitude": 2.3488,
+        "elevation": 42.0,
+        "feature_code": "PPLC",
+        "country_code": "FR",
+        "timezone": "Europe/Paris",
+        "population": 2138551,
+        "country_id": 3017382,
+        "country": "Франция",
+        "admin1": "Иль-де-Франс"
+      },
+      {
+        "id": 4717560,
+        "name": "Париж",
+        "latitude": 33.66094,
+        "longitude": -95.55551,
+        "elevation": 180.0,
+        "feature_code": "PPLA2",
+        "country_code": "US",
+        "timezone": "America/Chicago",
+        "population": 24782,
+        "country_id": 6252001,
+        "country": "США",
+        "admin1": "Техас"
+      },
+      {
+        "id": 4030939,
+        "name": "Париж",
+        "latitude": 1.93333,
+        "longitude": -157.48333,
+        "elevation": 3.0,
+        "feature_code": "PPL",
+        "country_code": "KI",
+        "timezone": "Pacific/Kiritimati",
+        "country_id": 4030945,
+        "country": "Кирибати"
+      }
+    ],
+    "generationtime_ms": 0.61
+  }
+}
