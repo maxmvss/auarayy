@@ -232,5 +232,37 @@ function showLastCity() {
 
 ROUTES.home = showLastCity;
 
+// ===== Сравнить города =====
+async function showCompare() {
+  const myHash = location.hash;
+  show("Сравнить города", message("Загружаем 8 городов…", "loading"));
+  try {
+    const all = await Promise.all(CITIES.map((c) => getWeather(c)));
+    if (location.hash !== myHash) {
+      return;
+    }
+    const rows = CITIES.map((c, i) => ({ city: c, now: all[i].current }));
+    rows.sort((a, b) => b.now.temperature_2m - a.now.temperature_2m);
+
+    const table = el("table", "compare");
+    for (const row of rows) {
+      const tr = el("tr");
+      tr.append(
+        el("td", "", row.city.name),
+        el("td", "num", `${Math.round(row.now.temperature_2m)}°C`),
+        el("td", "", describe(row.now.weather_code)),
+      );
+      table.append(tr);
+    }
+    show("Сравнить города", table);
+    console.log(`теплее всего: ${rows[0].city.name}`);
+  } catch (error) {
+    const text = `Не удалось загрузить погоду: ${error.message}`;
+    show("Сравнить города", message(text, "error"), retryButton());
+  }
+}
+
+ROUTES.compare = showCompare;
+
 // ===== Запуск =====
 router();
