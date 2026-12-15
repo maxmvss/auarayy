@@ -88,6 +88,9 @@ function setActive(page) {
   if (page === "city") {
     current = "cities"; // город — часть раздела «Города»
   }
+  if (page === "place") {
+    current = "search"; // место — часть раздела «Поиск»
+  }
   for (const a of nav.querySelectorAll("a")) {
     a.classList.toggle("is-active", a.dataset.page === current);
   }
@@ -383,6 +386,34 @@ function placeLink(p) {
   link.append(el("span", "place-meta", p.admin1 ?? "регион не указан"));
   return link;
 }
+
+// ===== Экран места: #/place/широта/долгота/имя =====
+async function showPlace(lat, lon, name) {
+  const place = {
+    slug: "place",
+    name: decodeURIComponent(name || "Место"),
+    lat: Number(lat),
+    lon: Number(lon),
+  };
+  if (Number.isNaN(place.lat) || Number.isNaN(place.lon)) {
+    showNotFound();
+    return;
+  }
+  const myHash = location.hash;
+  show(place.name, message("Загружаем погоду…", "loading"));
+  try {
+    const data = await getWeather(place);
+    if (location.hash !== myHash) {
+      return;
+    }
+    show(place.name, weatherCard(data));
+  } catch (error) {
+    const text = `Не удалось загрузить погоду: ${error.message}`;
+    show(place.name, message(text, "error"), retryButton());
+  }
+}
+
+ROUTES.place = showPlace;
 
 // ===== Запуск =====
 router();
