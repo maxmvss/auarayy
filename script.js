@@ -97,7 +97,12 @@ function setActive(page) {
 function parseHash() {
   const hash = location.hash.slice(2);
   const parts = hash.split("/");
-  return { page: parts[0] || "home", param: parts[1] || "" };
+
+  return {
+    page: parts[0] || "home",
+    param: parts[1] || "",
+    params: parts.slice(1),
+  };
 }
 
 window.addEventListener("hashchange", () => {
@@ -130,7 +135,7 @@ function router() {
   if (screen === undefined) {
     showNotFound();
   } else {
-    screen(route.param);
+    screen(...route.params);
   }
   setActive(route.page);
 }
@@ -302,8 +307,19 @@ function searchForm(value) {
   return form;
 }
 
-function showSearch() {
-  show("Поиск места", searchForm(""), message("Введите название города и нажмите «Найти»."));
+function showSearch(text) {
+  const query = decodeURIComponent(text || "");
+  const form = searchForm(query);
+  if (query === "") {
+    show("Поиск места", form, message("Введите название города и нажмите «Найти»"));
+    return;
+  }
+  if (query.length < 2) {
+    show("Поиск места", form, message("Нужно хотя бы 2 буквы.", "error"));
+    return;
+  }
+  console.log(`ищем: ${query}`);
+  show("Поиск места", form, message(`Ищем «${query}»...`, "loading"));
 }
 
 ROUTES.search = showSearch;
