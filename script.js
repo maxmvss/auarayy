@@ -264,5 +264,24 @@ async function showCompare() {
 
 ROUTES.compare = showCompare;
 
+// ===== Бонус: самый холодный город — ссылкой =====
+function addColdest() {
+  const rows = view.querySelectorAll(".compare tr");
+  if (rows.length === 0) {
+    return;
+  }
+  const name = rows[rows.length - 1].firstChild.textContent;
+  const city = CITIES.find((c) => c.name === name);
+  const link = el("a", "city-link", `Холоднее всего: ${name} →`);
+  link.href = `#/city/${city.slug}`;
+  view.append(link);
+}
+
+const baseCompare = ROUTES.compare;
+ROUTES.compare = async () => {
+  await baseCompare();
+  addColdest();
+};
+
 // ===== Запуск =====
 router();
