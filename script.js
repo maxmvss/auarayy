@@ -415,5 +415,62 @@ async function showPlace(lat, lon, name) {
 
 ROUTES.place = showPlace;
 
+// ===== Прогноз на 7 дней: параметр daily =====
+const DAILY = [
+  "weather_code",
+  "temperature_2m_max",
+  "temperature_2m_min",
+  "precipitation_probability_max",
+];
+
+function buildForecastUrl(city) {
+  const params = new URLSearchParams({
+    latitude: city.lat,
+    longitude: city.lon,
+    daily: DAILY.join(","),
+    forecast_days: 7,
+    timezone: "auto",
+  });
+  return `${API}?${params}`;
+}
+
+async function getForecast(city) {
+  let url = buildForecastUrl(city);
+  if (DEMO) {
+    url = `demo/week-${city.slug}.json`;
+  }
+  console.log(`прогноз: ${url}`);
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`сервер ответил ${response.status}`);
+  }
+  return response.json();
+}
+
+// ===== Из столбцов — в строки: один объект на день =====
+function toDays(data) {
+  const d = data.daily;
+  return d.time.map((date, i) => ({
+    date: date,
+    code: d.weather_code[i],
+    max: d.temperature_2m_max[i],
+    min: d.temperature_2m_min[i],
+    rain: d.precipitation_probability_max[i],
+  }));
+}
+
+// ===== Название дня: «Сегодня», «пт, 18 дек.» =====
+function dayName(date, i) {
+  if (i === 0) {
+    return "Сегодня";
+  }
+  const d = new Date(`${date}T00:00`);
+  return d.toLocaleDateString("ru-RU", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
+
 // ===== Запуск =====
 router();
