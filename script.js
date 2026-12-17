@@ -502,5 +502,52 @@ function forecastList(days) {
   return list;
 }
 
+// ===== Вкладки: «Сейчас» и «7 дней» =====
+function tabs(base, active) {
+  const box = el("nav", "tabs");
+  const now = el("a", "tab", "Сейчас");
+  now.href = base;
+  const week = el("a", "tab", "7 дней");
+  week.href = `${base}/week`;
+  if (active === "week") {
+    week.classList.add("is-active");
+  } else {
+    now.classList.add("is-active");
+  }
+  box.append(now, week);
+  return box;
+}
+
+async function showWeek(slug) {
+  const city = CITIES.find((c) => c.slug === slug);
+  if (city === undefined) {
+    showNotFound();
+    return;
+  }
+  const top = tabs(`#/city/${slug}`, "week");
+  const myHash = location.hash;
+  show(city.name, top, message("Загружаем прогноз…", "loading"));
+  try {
+    const data = await getForecast(city);
+    if (location.hash !== myHash) {
+      return;
+    }
+    show(city.name, top, forecastList(toDays(data)));
+  } catch (error) {
+    const text = `Не удалось загрузить прогноз: ${error.message}`;
+    show(city.name, top, message(text, "error"), retryButton());
+  }
+}
+
+function showCityTab(slug, view) {
+  if (view === "week") {
+    showWeek(slug);
+  } else {
+    showCity(slug);
+  }
+}
+
+ROUTES.city = showCityTab;
+
 // ===== Запуск =====
 router();
