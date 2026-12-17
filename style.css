@@ -262,6 +262,96 @@ h2 {
   font-weight: 700;
 }
 
+/* Вкладки и прогноз на 7 дней (урок 54) */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--color-dark);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tab.is-active {
+  color: #ffffff;
+  background-color: var(--color-accent);
+}
+
+.week {
+  max-width: 720px;
+  margin: 0 0 16px;
+  padding: 8px 20px;
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 120px 1fr 44px 160px 44px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.day:last-child {
+  border-bottom: 0;
+}
+
+.day-name {
+  font-weight: 600;
+}
+
+.day-sky {
+  overflow: hidden;
+  color: var(--color-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.day-min {
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.day-max {
+  font-weight: 700;
+}
+
+.bar {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--color-accent-soft);
+}
+
+.bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #4aa3df, var(--color-sun));
+}
+
+@media (max-width: 560px) {
+  .day {
+    grid-template-columns: 90px 36px 1fr 36px;
+  }
+
+  .day-sky {
+    display: none;
+  }
+}
+
 /* ===== 3. Подвал ===== */
 .footer {
   padding: 20px 24px;
