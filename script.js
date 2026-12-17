@@ -207,21 +207,20 @@ async function showCity(slug) {
     showNotFound();
     return;
   }
+  const top = tabs(`#/city/${city.slug}`, "now");
   const myHash = location.hash;
-  show(city.name, message("Загружаем погоду...", "loading"));
+  show(city.name, top, message("Загружаем погоду...", "loading"));
   try {
     const data = await getWeather(city);
     if (location.hash !== myHash) {
       return;
     }
-    show(city.name, weatherCard(data));
+    show(city.name, top, weatherCard(data));
   } catch (error) {
     const text = `Не удалось загрузить погоду: ${error.message}`;
-    show(city.name, message(text, "error"), retryButton());
+    show(city.name, top, message(text, "error"), retryButton());
   }
 }
-
-ROUTES.city = showCity;
 
 // ===== Главная: последний открытый город =====
 window.addEventListener("hashchange", () => {
