@@ -472,5 +472,35 @@ function dayName(date, i) {
   });
 }
 
+// ===== Строка дня и список недели =====
+function dayRow(day, i, low, high) {
+  const row = el("li", "day");
+  const bar = el("span", "bar");
+  const fill = el("span", "bar-fill");
+  const span = high - low || 1;
+  fill.style.left = `${((day.min - low) / span) * 100}%`;
+  fill.style.width = `${((day.max - day.min) / span) * 100}%`;
+  bar.append(fill);
+  row.append(
+    el("span", "day-name", dayName(day.date, i)),
+    el("span", "day-sky", describe(day.code)),
+    el("span", "day-min", `${Math.round(day.min)}°`),
+    bar,
+    el("span", "day-max", `${Math.round(day.max)}°`),
+  );
+  return row;
+}
+
+function forecastList(days) {
+  const low = Math.min(...days.map((d) => d.min));
+  const high = Math.max(...days.map((d) => d.max));
+  const list = el("ul", "week");
+  days.forEach((day, i) => {
+    list.append(dayRow(day, i, low, high));
+  });
+  console.log(`неделя: от ${low}° до ${high}°`);
+  return list;
+}
+
 // ===== Запуск =====
 router();
