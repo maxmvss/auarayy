@@ -709,5 +709,31 @@ function saveFavorites(list) {
   console.log(`в избранном: ${list.length}`);
 }
 
+// ===== Кнопка звезды =====
+function isFavorite(hash) {
+  return loadFavorites().some((f) => f.hash === hash);
+}
+
+function favButton(hash, place) {
+  const btn = el("button", "fav-btn");
+  function paint() {
+    const on = isFavorite(hash);
+    btn.textContent = on ? "★ В избранном" : "☆ В избранное";
+    btn.setAttribute("aria-pressed", String(on));
+  }
+  btn.addEventListener("click", () => {
+    let list = loadFavorites();
+    if (isFavorite(hash)) {
+      list = list.filter((f) => f.hash !== hash);
+    } else {
+      list.push({ hash: hash, name: place.name, lat: place.lat, lon: place.lon });
+    }
+    saveFavorites(list);
+    paint();
+  });
+  paint();
+  return btn;
+}
+
 // ===== Запуск =====
 router();
