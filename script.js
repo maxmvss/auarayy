@@ -294,9 +294,15 @@ function searchForm(value) {
   input.autocomplete = "off";
   input.value = value;
   const btn = el("button", "btn", "Найти");
-  form.append(input, btn);
+  const hints = el("ul", "hints");
+  form.append(input, btn, hints);
+  input.addEventListener("input", () => {
+    clearTimeout(hintTimer); // прошлый таймер больше не нужен
+    hintTimer = setTimeout(() => showHints(input, hints), 400);
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    clearTimeout(hintTimer);
     const query = input.value.trim();
     console.log(`поиск: ${query}`);
     location.hash = `#/search/${encodeURIComponent(query)}`;
@@ -323,18 +329,23 @@ async function showSearch(text) {
       return;
     }
     const places = data.results ?? [];
+    sortByPopulation(places);
     console.log(`найдено: ${places.length}`);
     if (places.length === 0) {
       show("Поиск места", form, message(`По запросу «${query}» ничего не найдено.`));
       return;
     }
     const list = el("ul", "city-list");
+    const links = [];
     for (const p of places) {
       const li = el("li");
-      li.append(placeLink(p));
+      const link = placeLink(p);
+      li.append(link);
       list.append(li);
+      links.push(link);
     }
     show("Поиск места", form, list);
+    await addTemps(places, links);
   } catch (error) {
     show(
       "Поиск места",
@@ -393,21 +404,81 @@ async function showPlace(lat, lon, name) {
     showNotFound();
     return;
   }
+  const top = tabs(`#/place/${lat}/${lon}/${name}`, "now");
   const myHash = location.hash;
-  show(place.name, message("Загружаем погоду…", "loading"));
+  show(place.name, top, message("Загружаем погоду…", "loading"));
   try {
     const data = await getWeather(place);
     if (location.hash !== myHash) {
       return;
     }
-    show(place.name, weatherCard(data));
+    show(place.name, top, weatherCard(data));
   } catch (error) {
     const text = `Не удалось загрузить погоду: ${error.message}`;
-    show(place.name, message(text, "error"), retryButton());
+    show(place.name, top, message(text, "error"), retryButton());
   }
 }
 
-ROUTES.place = showPlace;
+
+// ===== Подсказки при вводе: запрос после паузы =====
+let hintTimer = null;
+
+async function showHints(input, box) {
+  const query = input.value.trim();
+  box.innerHTML = "";
+  if (query.length < 3) {
+    return; // по 1–2 буквам подсказок не просим
+  }
+  console.log(`подсказки: ${query}`);
+  try {
+    const data = await searchPlaces(query);
+    if (input.value.trim() !== query) {
+      return; // пока ждали, текст уже другой
+    }
+    for (const p of (data.results ?? []).slice(0, 3)) {
+      const li = el("li");
+      li.append(placeLink(p));
+      box.append(li);
+    }
+  } catch (error) {
+    console.log(`подсказки не загрузились: ${error.message}`);
+  }
+}
+
+// ===== Погода во всех найденных местах =====
+function placeCity(p) {
+  return {
+    slug: "place",
+    name: p.name,
+    lat: p.latitude,
+    lon: p.longitude,
+  };
+}
+
+async function addTemps(places, links) {
+  const myHash = location.hash;
+  // поиск уже закончился — теперь все прогнозы сразу
+  const requests = places.map((p) => getWeather(placeCity(p)));
+  const all = await Promise.all(requests);
+  if (location.hash !== myHash) {
+    return;
+  }
+  const temps = all.map((d) => Math.round(d.current.temperature_2m));
+  links.forEach((link, i) => {
+    link.prepend(el("span", "place-temp", `${temps[i]}°C`));
+  });
+  console.log(`температуры: ${temps.join(", ")}`);
+}
+
+// ===== Бонус: крупные города — выше, население — в подписи =====
+function sortByPopulation(places) {
+  places.sort((a, b) => (b.population ?? 0) - (a.population ?? 0));
+  for (const p of places) {
+    const people = p.population?.toLocaleString("ru-RU") ?? "нет данных";
+    p.admin1 = `${p.admin1 ?? "регион не указан"} · население ${people}`;
+  }
+  console.log(`порядок: ${places.map((p) => p.country).join(", ")}`);
+}
 
 // ===== Прогноз на 7 дней: параметр daily =====
 const DAILY = [
@@ -521,7 +592,8 @@ async function showWeek(slug) {
     if (location.hash !== myHash) {
       return;
     }
-    show(city.name, top, forecastList(toDays(data)));
+    const days = toDays(data);
+    show(city.name, top, forecastList(days), message(umbrella(days)));
   } catch (error) {
     const text = `Не удалось загрузить прогноз: ${error.message}`;
     show(city.name, top, message(text, "error"), retryButton());
@@ -556,6 +628,69 @@ async function getJson(url) {
   const data = await response.json();
   cache.set(url, { time: Date.now(), data: data });
   return data;
+}
+
+// ===== Общая практика: неделя найденного места =====
+function warmestDay(days) {
+  let best = 0;
+  days.forEach((d, i) => {
+    if (d.max > days[best].max) {
+      best = i;
+    }
+  });
+  const name = dayName(days[best].date, best);
+  return `Теплее всего: ${name}, ${Math.round(days[best].max)}°`;
+}
+
+async function showPlaceWeek(lat, lon, name) {
+  const place = {
+    slug: "place",
+    name: decodeURIComponent(name || "Место"),
+    lat: Number(lat),
+    lon: Number(lon),
+  };
+  if (Number.isNaN(place.lat) || Number.isNaN(place.lon)) {
+    showNotFound();
+    return;
+  }
+  const top = tabs(`#/place/${lat}/${lon}/${name}`, "week");
+  const myHash = location.hash;
+  show(place.name, top, message("Загружаем прогноз…", "loading"));
+  try {
+    const days = toDays(await getForecast(place));
+    if (location.hash !== myHash) {
+      return;
+    }
+    console.log(warmestDay(days));
+    show(place.name, top, forecastList(days), message(warmestDay(days)));
+  } catch (error) {
+    const text = `Не удалось загрузить прогноз: ${error.message}`;
+    show(place.name, top, message(text, "error"), retryButton());
+  }
+}
+
+function showPlaceTab(lat, lon, name, view) {
+  if (view === "week") {
+    showPlaceWeek(lat, lon, name);
+  } else {
+    showPlace(lat, lon, name);
+  }
+}
+
+ROUTES.place = showPlaceTab;
+
+// ===== Бонус: нужен ли зонт на неделе =====
+function umbrella(days) {
+  const wet = [];
+  days.forEach((d, i) => {
+    if (d.rain >= 50) {
+      wet.push(dayName(d.date, i));
+    }
+  });
+  if (wet.length === 0) {
+    return "Зонт на этой неделе не нужен";
+  }
+  return `Зонт пригодится: ${wet.join("; ")}`;
 }
 
 // ===== Запуск =====

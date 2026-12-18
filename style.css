@@ -352,6 +352,53 @@ h2 {
   }
 }
 
+/* Избранное и ошибки сети (урок 55) */
+.fav-btn {
+  margin-left: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-dark);
+  background-color: var(--color-surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fav-btn[aria-pressed="true"] {
+  border-color: var(--color-sun);
+  background-color: #fff6df;
+}
+
+.fav-list {
+  grid-template-columns: 1fr;
+  max-width: 520px;
+}
+
+.fav-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.fav-row .city-link {
+  flex: 1;
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+.offline {
+  margin: 0;
+  padding: 10px 24px;
+  color: #ffffff;
+  background-color: var(--color-error);
+  font-weight: 600;
+  text-align: center;
+}
+
 /* ===== 3. Подвал ===== */
 .footer {
   padding: 20px 24px;
