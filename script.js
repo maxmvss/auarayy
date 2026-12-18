@@ -615,6 +615,7 @@ ROUTES.city = showCityTab;
 // ===== Кэш ответов: один адрес — один запрос за 10 минут =====
 const cache = new Map();
 const TEN_MINUTES = 10 * 60 * 1000;
+const TIMEOUT = 5000;
 
 async function getJson(url) {
   const saved = cache.get(url);
@@ -623,7 +624,19 @@ async function getJson(url) {
     return saved.data;
   }
   console.log(`запрос: ${url}`);
-  const response = await fetch(url);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT);
+  let response;
+  try {
+    response = await fetch(url, { signal: controller.signal });
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error(`сервер не ответил за ${TIMEOUT / 1000} секунд`);
+    }
+    throw new Error("нет связи с сервером — проверьте интернет");
+  } finally {
+    clearTimeout(timer);
+  }
   if (!response.ok) {
     throw new Error(`сервер ответил ${response.status}`);
   }
@@ -778,6 +791,23 @@ async function showFavorites() {
 }
 
 ROUTES.favorites = showFavorites;
+
+// ===== Нет интернета: полоса над экраном =====
+const OFFLINE_TEXT = "Нет интернета — новые данные не загрузятся";
+const offline = el("p", "offline", OFFLINE_TEXT);
+offline.hidden = navigator.onLine;
+document.body.prepend(offline);
+
+window.addEventListener("offline", () => {
+  offline.hidden = false;
+  console.log("сеть: нет");
+});
+
+window.addEventListener("online", () => {
+  offline.hidden = true;
+  console.log("сеть: есть");
+  router();
+});
 
 // ===== Запуск =====
 router();
