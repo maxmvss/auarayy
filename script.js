@@ -419,7 +419,6 @@ async function showPlace(lat, lon, name) {
   }
 }
 
-
 // ===== Подсказки при вводе: запрос после паузы =====
 let hintTimer = null;
 
@@ -691,6 +690,23 @@ function umbrella(days) {
     return "Зонт на этой неделе не нужен";
   }
   return `Зонт пригодится: ${wet.join("; ")}`;
+}
+
+// ===== Избранное: массив в localStorage =====
+const FAV_KEY = "favorites";
+
+function loadFavorites() {
+  try {
+    const list = JSON.parse(localStorage.getItem(FAV_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveFavorites(list) {
+  localStorage.setItem(FAV_KEY, JSON.stringify(list));
+  console.log(`в избранном: ${list.length}`);
 }
 
 // ===== Запуск =====
