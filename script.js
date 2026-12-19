@@ -842,5 +842,16 @@ window.addEventListener("online", () => {
   router();
 });
 
+// ===== Бонус: избранное в другой вкладке браузера =====
+window.addEventListener("storage", (event) => {
+  // storage приходит, когда localStorage меняет ДРУГАЯ вкладка
+  if (event.key !== FAV_KEY) {
+    return;
+  }
+  console.log("избранное изменили в другой вкладке");
+  router(); // перерисовать экран: кнопка ☆ и список обновятся
+});
+
+
 // ===== Запуск =====
 router();
