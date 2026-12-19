@@ -415,3 +415,44 @@ h2 {
 .copy a {
   color: #ffffff;
 }
+
+/* ===== Телефон: экран уже 600px (урок 55) ===== */
+@media (max-width: 600px) {
+  .header {
+    padding: 16px 16px 0;
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .nav a {
+    flex-shrink: 0;
+    padding: 10px 12px;
+  }
+
+  .view {
+    padding: 16px;
+  }
+
+  .temp {
+    font-size: 2.6rem;
+  }
+
+  .compare td {
+    padding: 8px 10px;
+  }
+
+  .tabs {
+    flex-wrap: wrap;
+  }
+
+  .fav-btn {
+    margin-left: 0;
+  }
+}
