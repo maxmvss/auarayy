@@ -756,23 +756,56 @@ function favCity(f) {
   return { slug: "place", name: f.name, lat: f.lat, lon: f.lon };
 }
 
-async function showFavorites() {
+// ===== Общая практика: убрать и вернуть =====
+let lastRemoved = null; // { item, index } — что убрали последним
+
+function removeButton(index) {
+  const btn = el("button", "btn btn-small", "Убрать");
+  btn.addEventListener("click", () => {
+    const list = loadFavorites();
+    lastRemoved = { item: list[index], index: index };
+    list.splice(index, 1); // убрали один элемент с этого места
+    saveFavorites(list);
+    showFavorites(true);
+  });
+  return btn;
+}
+
+function undoBar() {
+  const bar = el("p", "message", `Убрали: ${lastRemoved.item.name}. `);
+  const btn = el("button", "btn btn-small", "Вернуть");
+  btn.addEventListener("click", () => {
+    const list = loadFavorites();
+    list.splice(lastRemoved.index, 0, lastRemoved.item); // на старое место
+    lastRemoved = null;
+    saveFavorites(list);
+    showFavorites(true);
+  });
+  bar.append(btn);
+  return bar;
+}
+
+async function showFavorites(keepUndo) {
+  if (keepUndo !== true) {
+    lastRemoved = null; // открыли экран заново — отмена уже не нужна
+  }
+  const top = lastRemoved ? [undoBar()] : [];
   const list = loadFavorites();
   if (list.length === 0) {
-    show("Избранное", message("Пока пусто. Откройте город или место и нажмите ☆."));
+    show("Избранное", ...top, message("Пока пусто. Откройте город или место и нажмите ☆."));
     return;
   }
   const myHash = location.hash;
   const ul = el("ul", "city-list fav-list");
-  const links = list.map((f) => {
+  const links = list.map((f, i) => {
     const link = el("a", "city-link", f.name);
     link.href = f.hash;
-    const li = el("li");
-    li.append(link);
+    const li = el("li", "fav-row");
+    li.append(link, removeButton(i));
     ul.append(li);
     return link;
   });
-  show("Избранное", ul);
+  show("Избранное", ...top, ul);
   const requests = list.map((f) => getWeather(favCity(f)));
   const results = await Promise.allSettled(requests);
   if (location.hash !== myHash) {
