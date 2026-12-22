@@ -1,5 +1,6 @@
 import { CITIES, describe } from "./data.js";
 import { getWeather, searchPlaces, getForecast } from "./api.js";
+import { FAV_KEY, loadFavorites, saveFavorites, isFavorite } from "./storage.js";
 
 console.log("main.js подключен - это модуль");
 
@@ -554,28 +555,6 @@ function umbrella(days) {
     return "Зонт на этой неделе не нужен";
   }
   return `Зонт пригодится: ${wet.join("; ")}`;
-}
-
-// ===== Избранное: массив в localStorage =====
-const FAV_KEY = "favorites";
-
-function loadFavorites() {
-  try {
-    const list = JSON.parse(localStorage.getItem(FAV_KEY));
-    return Array.isArray(list) ? list : [];
-  } catch (error) {
-    return [];
-  }
-}
-
-function saveFavorites(list) {
-  localStorage.setItem(FAV_KEY, JSON.stringify(list));
-  console.log(`в избранном: ${list.length}`);
-}
-
-// ===== Кнопка звезды =====
-function isFavorite(hash) {
-  return loadFavorites().some((f) => f.hash === hash);
 }
 
 function favButton(hash, place) {
