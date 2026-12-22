@@ -399,24 +399,7 @@ h2 {
   text-align: center;
 }
 
-/* ===== 3. Подвал ===== */
-.footer {
-  padding: 20px 24px;
-  color: #cfe2f0;
-  background-color: var(--color-dark);
-}
-
-.copy {
-  max-width: 900px;
-  margin: 0 auto;
-  font-size: 0.9rem;
-}
-
-.copy a {
-  color: #ffffff;
-}
-
-/* ===== Телефон: экран уже 600px (урок 55) ===== */
+/* ===== Телефон: экран уже 600px (урок 55, шаг 6) ===== */
 @media (max-width: 600px) {
   .header {
     padding: 16px 16px 0;
@@ -429,6 +412,7 @@ h2 {
   .nav {
     flex-wrap: nowrap;
     overflow-x: auto;
+    margin-top: 12px;
   }
 
   .nav a {
@@ -448,11 +432,46 @@ h2 {
     padding: 8px 10px;
   }
 
-  .tabs {
-    flex-wrap: wrap;
-  }
-
   .fav-btn {
     margin-left: 0;
   }
+
+  .tabs {
+    flex-wrap: wrap;
+  }
+}
+
+/* Рядом со мной (урок 57) */
+.here-note {
+  margin: 0 0 12px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.near {
+  max-width: 520px;
+  margin-top: 16px;
+}
+
+.near + .btn,
+.near ~ .btn {
+  margin-top: 12px;
+  margin-right: 8px;
+}
+
+/* ===== 3. Подвал ===== */
+.footer {
+  padding: 20px 24px;
+  color: #cfe2f0;
+  background-color: var(--color-dark);
+}
+
+.copy {
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: 0.9rem;
+}
+
+.copy a {
+  color: #ffffff;
 }
