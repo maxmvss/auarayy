@@ -1,42 +1,15 @@
 import { CITIES, describe } from "./data.js";
 import { getWeather, searchPlaces, getForecast } from "./api.js";
 import { FAV_KEY, loadFavorites, saveFavorites, isFavorite } from "./storage.js";
+import { el, show, message, retryButton, view } from "./ui.js";
 
 console.log("main.js подключен - это модуль");
 
 // ===== Элементы =====
-const view = document.querySelector("#view");
+
 const nav = document.querySelector("#nav");
 
 // ===== Помощники вывода — готово =====
-// el('p', 'note', 'Текст') — новый элемент с классом и текстом
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) {
-    node.className = className;
-  }
-  if (text !== undefined) {
-    node.textContent = text;
-  }
-  return node;
-}
-
-// show('Заголовок', узел1, узел2…) — заменить экран целиком
-function show(title, ...nodes) {
-  view.innerHTML = "";
-  view.append(el("h2", "view-title", title), ...nodes);
-}
-
-function message(text, kind) {
-  return el("p", `message ${kind || ""}`, text);
-}
-
-// Кнопка «Повторить» — заново открывает текущий экран
-function retryButton() {
-  const btn = el("button", "btn", "Повторить");
-  btn.addEventListener("click", () => router());
-  return btn;
-}
 
 // Подсветить пункт меню: data-page у ссылки совпадает с экраном
 function setActive(page) {
