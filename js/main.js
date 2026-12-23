@@ -1,6 +1,8 @@
 import { CITIES, describe } from "./data.js";
 import { getWeather, searchPlaces, getForecast } from "./api.js";
-import { FAV_KEY, loadFavorites, saveFavorites, isFavorite } from "./storage.js";
+import {
+  FAV_KEY, loadFavorites, saveFavorites, isFavorite, saveLastPlace, loadLastPlace,
+} from "./storage.js";
 import { el, show, message, retryButton, view } from "./ui.js";
 import { toDays, forecastList, warmestDay, umbrella } from "./days.js";
 import { getPosition, nearest, permissionState, watchPlace } from "./geo.js";
@@ -604,10 +606,30 @@ async function locate() {
       return; // пока ждали, ушли на другой экран
     }
     console.log(`вы здесь: ${pos.lat}, ${pos.lon} (±${pos.accuracy} м)`);
+    saveLastPlace(pos);
     await showWeatherAt(pos, `Точность: ±${pos.accuracy} м`);
   } catch (error) {
-    show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), retryButton());
+    const extra = [];
+    const last = loadLastPlace();
+    if (last !== null) {
+      extra.push(lastPlaceButton(last));
+    }
+    show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), retryButton(), ...extra);
   }
+}
+
+// Общая практика: место не определилось — показать последнее известное
+function lastPlaceButton(last) {
+  const minutes = Math.round((Date.now() - last.time) / 60000);
+  const btn = el("button", "btn btn-small", `Показать последнее место (${minutes} мин назад)`);
+  btn.addEventListener("click", async () => {
+    try {
+      await showWeatherAt(last, `Последнее место — ${minutes} мин назад`);
+    } catch (error) {
+      show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), retryButton());
+    }
+  });
+  return btn;
 }
 
 // Погода в точке pos: пояснение и карточка
