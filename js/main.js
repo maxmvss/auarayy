@@ -601,11 +601,19 @@ window.addEventListener("storage", (event) => {
 });
 
 // ===== Экран «Рядом»: #/here — погода там, где вы сейчас =====
+const HTTPS_TEXT =
+  "Место можно узнать только на https или localhost. " + "Откройте сайт по адресу github.io.";
+
 const DENIED_TEXT =
   "Доступ к месту запрещен. Нажмите значок слева от адреса → " +
   "Местоположение → «Разрешить» и обновите страницу.";
 
 async function showHere() {
+  if (!window.isSecureContext) {
+    console.log("не безопасный контекст: геолокации нет");
+    show("Рядом со мной", message(HTTPS_TEXT, "error"));
+    return;
+  }
   const state = await permissionState();
   console.log(`разрешение: ${state}`);
   if (state === "granted") {
