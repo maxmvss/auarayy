@@ -16,6 +16,8 @@ export function el(tag, className, text) {
 
 // show('Заголовок', узел1, узел2…) — заменить экран целиком
 export function show(title, ...nodes) {
+  document.title = "название экрана";
+  document.title = `${title} — Ауа райы`;
   view.innerHTML = "";
   view.append(el("h2", "view-title", title), ...nodes);
 }
