@@ -3,6 +3,7 @@ import { getWeather, searchPlaces, getForecast } from "./api.js";
 import { FAV_KEY, loadFavorites, saveFavorites, isFavorite } from "./storage.js";
 import { el, show, message, retryButton, view } from "./ui.js";
 import { toDays, forecastList, warmestDay, umbrella } from "./days.js";
+import { getPosition } from "./geo.js";
 
 console.log("main.js подключен - это модуль");
 
@@ -573,6 +574,39 @@ window.addEventListener("storage", (event) => {
   console.log("избранное изменили в другой вкладке");
   router(); // перерисовать экран: кнопка ☆ и список обновятся
 });
+
+// ===== Экран «Рядом»: #/here — погода там, где вы сейчас =====
+function showHere() {
+  const btn = el("button", "btn", "📍 Определить, где я");
+  btn.addEventListener("click", () => locate());
+  show("Рядом со мной", message("Нажмите кнопку — браузер спросит разрешение."), btn);
+}
+
+async function locate() {
+  const myHash = location.hash;
+  show("Рядом со мной", message("Определяем место…", "loading"));
+  try {
+    const pos = await getPosition();
+    if (location.hash !== myHash) {
+      return; // пока ждали, ушли на другой экран
+    }
+    console.log(`вы здесь: ${pos.lat}, ${pos.lon} (±${pos.accuracy} м)`);
+    await showWeatherAt(pos, `Точность: ±${pos.accuracy} м`);
+  } catch (error) {
+    show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), retryButton());
+  }
+}
+
+// Погода в точке pos: пояснение и карточка
+async function showWeatherAt(pos, note) {
+  const place = { slug: "place", name: "Рядом со мной", lat: pos.lat, lon: pos.lon };
+  const data = await getWeather(place);
+  show("Рядом со мной", el("p", "here-note", note), weatherCard(data));
+  console.log(`рядом: ${data.current.temperature_2m}°C`);
+}
+
+ROUTES.here = showHere;
+
 
 // ===== Запуск =====
 router();
