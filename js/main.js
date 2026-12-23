@@ -1,7 +1,12 @@
 import { CITIES, describe } from "./data.js";
 import { getWeather, searchPlaces, getForecast } from "./api.js";
 import {
-  FAV_KEY, loadFavorites, saveFavorites, isFavorite, saveLastPlace, loadLastPlace,
+  FAV_KEY,
+  loadFavorites,
+  saveFavorites,
+  isFavorite,
+  saveLastPlace,
+  loadLastPlace,
 } from "./storage.js";
 import { el, show, message, retryButton, view } from "./ui.js";
 import { toDays, forecastList, warmestDay, umbrella } from "./days.js";
@@ -51,8 +56,26 @@ function showHome() {
   show("Главная", message("Скоро здесь будет погода"));
 }
 
+// ===== О проекте: ссылки на экраны — для README и защиты =====
+const TOUR = [
+  ["Погода в Астане", "#/city/astana"],
+  ["Астана на 7 дней", "#/city/astana/week"],
+  ["Погода рядом со мной", "#/here"],
+  ["Избранное", "#/favorites"],
+];
+
 function showAbout() {
-  show("О проекте", message("Погода в городах Казахстана. Данные — Open-Meteo."));
+  const site = location.origin + location.pathname;
+  const list = el("ul", "tour");
+  for (const [name, hash] of TOUR) {
+    const link = el("a", "city-link", name);
+    link.href = hash;
+    const li = el("li");
+    li.append(link, el("code", "tour-url", site + hash));
+    list.append(li);
+  }
+  console.log(`ссылок на экраны: ${TOUR.length}, сайт: ${site}`);
+  show("О проекте", message("Погода в городах Казахстана. Данные — Open-Meteo."), list);
 }
 
 function showNotFound() {
@@ -578,8 +601,9 @@ window.addEventListener("storage", (event) => {
 });
 
 // ===== Экран «Рядом»: #/here — погода там, где вы сейчас =====
-const DENIED_TEXT = "Доступ к месту запрещен. Нажмите значок слева от адреса → "
-  + "Местоположение → «Разрешить» и обновите страницу.";
+const DENIED_TEXT =
+  "Доступ к месту запрещен. Нажмите значок слева от адреса → " +
+  "Местоположение → «Разрешить» и обновите страницу.";
 
 async function showHere() {
   const state = await permissionState();
@@ -614,7 +638,12 @@ async function locate() {
     if (last !== null) {
       extra.push(lastPlaceButton(last));
     }
-    show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), retryButton(), ...extra);
+    show(
+      "Рядом со мной",
+      message(`Не получилось: ${error.message}`, "error"),
+      retryButton(),
+      ...extra,
+    );
   }
 }
 
@@ -637,15 +666,25 @@ async function showWeatherAt(pos, note) {
   const place = { slug: "place", name: "Рядом со мной", lat: pos.lat, lon: pos.lon };
   const data = await getWeather(place);
   const line = nearLink(pos);
-  show("Рядом со мной", el("p", "here-note", note), weatherCard(data), line, followButton(line),
-    placeLinkHere(pos));
+  show(
+    "Рядом со мной",
+    el("p", "here-note", note),
+    weatherCard(data),
+    line,
+    followButton(line),
+    placeLinkHere(pos),
+  );
   console.log(`рядом: ${data.current.temperature_2m}°C`);
 }
 
 // Ссылка на ближайший город из списка CITIES
 function nearLink(pos) {
   const near = nearest(pos, CITIES);
-  const link = el("a", "city-link near", `Ближайший город из списка: ${near.city.name} — ${near.km} км`);
+  const link = el(
+    "a",
+    "city-link near",
+    `Ближайший город из списка: ${near.city.name} — ${near.km} км`,
+  );
   link.href = `#/city/${near.city.slug}`;
   return link;
 }
@@ -665,14 +704,17 @@ function followButton(line) {
   const btn = el("button", "btn btn-small", "Следить");
   btn.addEventListener("click", () => {
     btn.disabled = true;
-    stopWatch = watchPlace((pos) => {
-      const near = nearest(pos, CITIES);
-      line.textContent = `До города ${near.city.name}: ${near.km} км`;
-      line.href = `#/city/${near.city.slug}`;
-      console.log(`переместились: ${pos.lat}, ${pos.lon} → ${near.km} км`);
-    }, (error) => {
-      line.textContent = error.message;
-    });
+    stopWatch = watchPlace(
+      (pos) => {
+        const near = nearest(pos, CITIES);
+        line.textContent = `До города ${near.city.name}: ${near.km} км`;
+        line.href = `#/city/${near.city.slug}`;
+        console.log(`переместились: ${pos.lat}, ${pos.lon} → ${near.km} км`);
+      },
+      (error) => {
+        line.textContent = error.message;
+      },
+    );
   });
   return btn;
 }
@@ -687,7 +729,6 @@ window.addEventListener("hashchange", () => {
 });
 
 ROUTES.here = showHere;
-
 
 // ===== Запуск =====
 router();
