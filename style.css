@@ -459,6 +459,26 @@ h2 {
   margin-right: 8px;
 }
 
+/* О проекте: ссылки на экраны (урок 58) */
+.tour {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour li {
+  display: grid;
+  gap: 2px;
+}
+
+.tour-url {
+  font-size: 0.8rem;
+  color: #5b6b80;
+  overflow-wrap: anywhere;
+}
+
 /* ===== 3. Подвал ===== */
 .footer {
   padding: 20px 24px;
