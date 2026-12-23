@@ -637,7 +637,8 @@ async function showWeatherAt(pos, note) {
   const place = { slug: "place", name: "Рядом со мной", lat: pos.lat, lon: pos.lon };
   const data = await getWeather(place);
   const line = nearLink(pos);
-  show("Рядом со мной", el("p", "here-note", note), weatherCard(data), line, followButton(line));
+  show("Рядом со мной", el("p", "here-note", note), weatherCard(data), line, followButton(line),
+    placeLinkHere(pos));
   console.log(`рядом: ${data.current.temperature_2m}°C`);
 }
 
@@ -646,6 +647,14 @@ function nearLink(pos) {
   const near = nearest(pos, CITIES);
   const link = el("a", "city-link near", `Ближайший город из списка: ${near.city.name} — ${near.km} км`);
   link.href = `#/city/${near.city.slug}`;
+  return link;
+}
+
+// ===== Бонус: «7 дней и ☆» для своего места — экран места из урока 53 =====
+function placeLinkHere(pos) {
+  const link = el("a", "btn btn-small", "7 дней и ☆ →");
+  const name = encodeURIComponent("Рядом со мной");
+  link.href = `#/place/${pos.lat}/${pos.lon}/${name}`;
   return link;
 }
 
