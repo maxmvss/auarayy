@@ -3,7 +3,7 @@ import { getWeather, searchPlaces, getForecast } from "./api.js";
 import { FAV_KEY, loadFavorites, saveFavorites, isFavorite } from "./storage.js";
 import { el, show, message, retryButton, view } from "./ui.js";
 import { toDays, forecastList, warmestDay, umbrella } from "./days.js";
-import { getPosition, nearest } from "./geo.js";
+import { getPosition, nearest, permissionState } from "./geo.js";
 
 console.log("main.js подключен - это модуль");
 
@@ -576,10 +576,23 @@ window.addEventListener("storage", (event) => {
 });
 
 // ===== Экран «Рядом»: #/here — погода там, где вы сейчас =====
-function showHere() {
+const DENIED_TEXT = "Доступ к месту запрещен. Нажмите значок слева от адреса → "
+  + "Местоположение → «Разрешить» и обновите страницу.";
+
+async function showHere() {
+  const state = await permissionState();
+  console.log(`разрешение: ${state}`);
+  if (state === "granted") {
+    locate(); // уже разрешили раньше — сразу определяем
+    return;
+  }
   const btn = el("button", "btn", "📍 Определить, где я");
   btn.addEventListener("click", () => locate());
-  show("Рядом со мной", message("Нажмите кнопку — браузер спросит разрешение."), btn);
+  let text = "Нажмите кнопку — браузер спросит разрешение.";
+  if (state === "denied") {
+    text = DENIED_TEXT;
+  }
+  show("Рядом со мной", message(text), btn);
 }
 
 async function locate() {

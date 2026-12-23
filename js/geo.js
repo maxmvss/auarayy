@@ -53,3 +53,13 @@ export function nearest(pos, list) {
   }
   return { city: best, km: Math.round(distanceKm(pos, best)) };
 }
+
+// ===== Что браузер уже знает о разрешении: granted, prompt или denied =====
+export async function permissionState() {
+  if (!navigator.permissions) {
+    return "prompt"; // старый браузер — просто спросим
+  }
+  const query = { name: "geolocation" };
+  const status = await navigator.permissions.query(query);
+  return status.state;
+}
