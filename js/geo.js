@@ -63,3 +63,12 @@ export async function permissionState() {
   const status = await navigator.permissions.query(query);
   return status.state;
 }
+
+// ===== Следить за перемещением; возвращает функцию «перестать следить» =====
+export function watchPlace(onPlace, onError) {
+  const id = navigator.geolocation.watchPosition(
+    (pos) => onPlace(toPlace(pos)),
+    (error) => onError(new Error(GEO_TEXT[error.code] || error.message)),
+  );
+  return () => navigator.geolocation.clearWatch(id);
+}

@@ -3,7 +3,7 @@ import { getWeather, searchPlaces, getForecast } from "./api.js";
 import { FAV_KEY, loadFavorites, saveFavorites, isFavorite } from "./storage.js";
 import { el, show, message, retryButton, view } from "./ui.js";
 import { toDays, forecastList, warmestDay, umbrella } from "./days.js";
-import { getPosition, nearest, permissionState } from "./geo.js";
+import { getPosition, nearest, permissionState, watchPlace } from "./geo.js";
 
 console.log("main.js подключен - это модуль");
 
@@ -614,7 +614,8 @@ async function locate() {
 async function showWeatherAt(pos, note) {
   const place = { slug: "place", name: "Рядом со мной", lat: pos.lat, lon: pos.lon };
   const data = await getWeather(place);
-  show("Рядом со мной", el("p", "here-note", note), weatherCard(data), nearLink(pos));
+  const line = nearLink(pos);
+  show("Рядом со мной", el("p", "here-note", note), weatherCard(data), line, followButton(line));
   console.log(`рядом: ${data.current.temperature_2m}°C`);
 }
 
@@ -625,6 +626,34 @@ function nearLink(pos) {
   link.href = `#/city/${near.city.slug}`;
   return link;
 }
+
+// ===== Следить: строка с городом обновляется сама =====
+let stopWatch = null; // функция «перестать следить» или null
+
+function followButton(line) {
+  const btn = el("button", "btn btn-small", "Следить");
+  btn.addEventListener("click", () => {
+    btn.disabled = true;
+    stopWatch = watchPlace((pos) => {
+      const near = nearest(pos, CITIES);
+      line.textContent = `До города ${near.city.name}: ${near.km} км`;
+      line.href = `#/city/${near.city.slug}`;
+      console.log(`переместились: ${pos.lat}, ${pos.lon} → ${near.km} км`);
+    }, (error) => {
+      line.textContent = error.message;
+    });
+  });
+  return btn;
+}
+
+// Ушли с экрана — перестаем следить, чтобы не тратить батарею
+window.addEventListener("hashchange", () => {
+  if (stopWatch !== null) {
+    stopWatch();
+    stopWatch = null;
+    console.log("слежение остановлено");
+  }
+});
 
 ROUTES.here = showHere;
 
