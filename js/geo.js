@@ -30,3 +30,26 @@ function toPlace(pos) {
     accuracy: Math.round(pos.coords.accuracy), // ± метров
   };
 }
+
+// ===== Расстояние по поверхности Земли — формула гаверсинусов, км =====
+export function distanceKm(a, b) {
+  const R = 6371; // радиус Земли, км
+  const rad = (deg) => (deg * Math.PI) / 180;
+  const sq = (x) => x * x;
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lon - a.lon);
+  const h = sq(Math.sin(dLat / 2)) +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * sq(Math.sin(dLon / 2));
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+// Ближайший город из списка: { city, km } — поиск минимума (урок 46)
+export function nearest(pos, list) {
+  let best = list[0];
+  for (const c of list) {
+    if (distanceKm(pos, c) < distanceKm(pos, best)) {
+      best = c;
+    }
+  }
+  return { city: best, km: Math.round(distanceKm(pos, best)) };
+}
